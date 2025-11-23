@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Traffic Signal System</title>
+
+<style>
+    body {
+        background: #dfeffc;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: Arial, sans-serif;
+    }
+
+    h2 { margin-top: 10px; }
+
+    .system {
+        display: flex;
+        align-items: center;
+        margin-top: 20px;
+        gap: 80px;
+    }
+
+  
+    .traffic-light, .pedestrian-light {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .box {
+        background: #1a1a1a;
+        width: 110px;
+        padding: 15px;
+        border-radius: 15px;
+        box-shadow: 0px 6px 18px rgba(0,0,0,0.5);
+    }
+
+    .light {
+        width: 70px;
+        height: 70px;
+        background: #444;
+        margin: 10px auto;
+        border-radius: 50%;
+        opacity: .25;
+        transition: .4s;
+    }
+
+    .active.red { background: red; opacity: 1; }
+    .active.yellow { background: yellow; opacity: 1; }
+    .active.green { background: green; opacity: 1; }
+
+  
+    .ped {
+        width: 60px;
+        height: 60px;
+        margin: 8px auto;
+        border-radius: 6px;
+        background: #444;
+        opacity: .2;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 26px;
+        transition: .4s;
+        text-transform: uppercase;
+    }
+
+    .walk.active { background: green; opacity: 1; }
+    .stop.active { background: red; opacity: 1; }
+
+    .timer {
+        margin-top: 10px;
+        font-size: 24px;
+        font-weight: bold;
+        background: black;
+        color: yellow;
+        padding: 6px 12px;
+        border-radius: 8px;
+        width: 60px;
+        text-align: center;
+    }
+
+   
+    .road {
+        width: 450px;
+        height: 90px;
+        background: #2b2b2b;
+        border-radius: 8px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .car {
+        width: 55px;
+        height: 30px;
+        background: #0077cc;
+        border-radius: 6px;
+        position: absolute;
+        top: 30px;
+        left: 0;
+        transition: left 1.5s linear;
+    }
+
+   
+    .controls {
+        margin-top: 22px;
+        display: flex;
+        gap: 10px;
+    }
+    button {
+        padding: 9px 15px;
+        background: #005ea3;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    button:hover { background: #004d86; }
+</style>
+</head>
+
+<body>
+
+<h2>Modern 2-Way Traffic Signal</h2>
+
+<div class="system">
+
+   
+    <div class="traffic-light">
+        <div class="box">
+            <div class="light red"></div>
+            <div class="light yellow"></div>
+            <div class="light green"></div>
+        </div>
+        <div class="timer" id="mainTimer">10</div>
+    </div>
+
+   
+    <div>
+        <div class="road">
+            <div class="car"></div>
+        </div>
+    </div>
+
+    <div class="pedestrian-light">
+        <div class="box">
+            <div class="ped stop">&#x270B;</div>
+            <div class="ped walk">&#x1F6B6;</div>
+        </div>
+        <div class="timer" id="pedTimer">10</div>
+    </div>
+</div>
+
+<div class="controls">
+    <button id="autoBtn">Auto Start</button>
+    <button id="nextBtn">Next</button>
+    <button id="stopBtn">Stop</button>
+</div>
+
+<audio id="beepSound">
+    <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg">
+</audio>
+
+<script>
+    const mainLights = document.querySelectorAll(".light");
+    const pedLights = document.querySelectorAll(".ped");
+    const car = document.querySelector(".car");
+    const beep = document.getElementById("beepSound");
+
+    const mainTimer = document.getElementById("mainTimer");
+    const pedTimer = document.getElementById("pedTimer");
+
+    let index = 0;
+    let interval;
+    let time = 10;
+
+    function updateCar() {
+        if (mainLights[2].classList.contains("active")) {
+            car.style.left = "380px";
+            beep.play();
+        } else {
+            car.style.left = "0px";
+            beep.pause();
+        }
+    }
+
+    function updateTimers() {
+        mainTimer.textContent = time;
+        pedTimer.textContent = time;
+    }
+
+    function changeLights() {
+        mainLights.forEach(l => l.classList.remove("active"));
+        pedLights.forEach(p => p.classList.remove("active"));
+
+        if (index === 0) {
+            mainLights[0].classList.add("active");
+            pedLights[1].classList.add("stop");
+        } 
+        else if (index === 1) {
+            mainLights[1].classList.add("active");
+            pedLights[0].classList.add("stop");
+        } 
+        else {
+            mainLights[2].classList.add("active");
+            pedLights[1].classList.add("walk");
+        }
+
+        updateCar();
+        updateTimers();
+        index = (index + 1) % 3;
+        time = 10;
+    }
+
+    function autoMode() {
+        clearInterval(interval);
+        interval = setInterval(() => {
+            time--;
+            updateTimers();
+            if (time <= 0) {
+                changeLights();
+            }
+        }, 1000);
+    }
+
+    document.getElementById("autoBtn").onclick = () => {
+        changeLights();
+        autoMode();
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+        clearInterval(interval);
+        changeLights();
+    };
+
+    document.getElementById("stopBtn").onclick = () => {
+        clearInterval(interval);
+        beep.pause();
+    };
+
+    changeLights();
+</script>
+
+</body>
+</html>
