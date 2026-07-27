@@ -76,4 +76,3 @@ The application displays an interactive traffic signal with animated vehicle mov
 
 **Sonali Kumari**
 
-MCA Student | Aspiring Software Engineer
